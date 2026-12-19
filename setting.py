@@ -52,7 +52,7 @@ def check_settings(setting_data: dict) -> bool:
     try:
         ZoneInfo(setting_data["timezone"])
     except ValueError:
-        logger.critical(f"invalid timezone name {setting_data["timezone"]}")
+        logger.critical(f"invalid timezone name {setting_data['timezone']}")
         return False
 
     critical_error_in_game_setting = False
