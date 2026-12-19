@@ -39,14 +39,14 @@ def one_replay_task(
         )
     except ValueError:
         logger.error(
-            f"uploaded_at key is not iso format: {parsed_res_get_replay["uploaded_at"]}"
+            f"uploaded_at key is not iso format: {parsed_res_get_replay['uploaded_at']}"
         )
         return "error"
     if datetime.now(ZoneInfo(settings["timezone"])) - replay_uploaded_at > timedelta(
         days=settings["search_days_back"]
     ):
         logger.info(
-            f"Replay older than {settings["search_days_back"]} days detected. Terminating search. the replay uploaded at {parsed_res_get_replay["uploaded_at"]}"
+            f"Replay older than {settings['search_days_back']} days detected. Terminating search. the replay uploaded at {parsed_res_get_replay['uploaded_at']}"
         )
         has_fetched_all_files = True
         return "end"
@@ -57,7 +57,7 @@ def one_replay_task(
     if not exists_key_in_responce(parsed_res_get_replay, "game_id"):
         return "error"
     if parsed_res_get_replay["game_id"] not in settings["games"].keys():
-        logger.error(f"Encounted unknown game: {parsed_res_get_replay["game_id"]}")
+        logger.error(f"Encounted unknown game: {parsed_res_get_replay['game_id']}")
         return "error"
 
     # ファイルがダウンロードできなかったらメタデータ情報を書かずに次のリプレイへ移行する
@@ -65,8 +65,10 @@ def one_replay_task(
     if not exists_key_in_responce(parsed_res_get_replay, "replay_id"):
         return "error"
     try:
-        file_download_url = f"{settings["backend_url"]}/replays/{parsed_res_get_replay["replay_id"]}/file"
-        res_replay_file = requests.get(url=file_download_url)
+        file_download_url = f"{settings['backend_url']}/replays/{parsed_res_get_replay['replay_id']}/file"
+        res_replay_file = requests.get(
+            url=file_download_url, headers={"L-Uploader-Replay-Download": "1"}
+        )
         res_replay_file.raise_for_status()
         logger.info(
             f"requested replay binary file to L-uploader, and it responced. url: {file_download_url}"
@@ -90,14 +92,14 @@ def one_replay_task(
             continue
 
         cur_replay_file = (
-            game_path / f"{parsed_res_get_replay["game_id"]}_{storage_file_id:02}.rpy"
+            game_path / f"{parsed_res_get_replay['game_id']}_{storage_file_id:02}.rpy"
         )
         if not cur_replay_file.exists():
             replay_file = cur_replay_file
             break
 
     else:
-        replay_file = game_path / f"{parsed_res_get_replay["filename"]}"
+        replay_file = game_path / f"{parsed_res_get_replay['filename']}"
 
     replay_file.write_bytes(binary_res_replay_file)
     logger.info(f"storage in {str(replay_file)}")
@@ -148,7 +150,7 @@ def main_task(settings: dict):
     # page loop
     for page in range(settings["max_page"]):
 
-        url = f"{settings["backend_url"]}/replays?order=desc&page={page}&optional_tag={urllib.parse.quote(settings["optional_tag"])}"
+        url = f"{settings['backend_url']}/replays?order=desc&page={page}&optional_tag={urllib.parse.quote(settings['optional_tag'])}"
         try:
             res_get_replays = requests.get(url=url)
             res_get_replays.raise_for_status()
@@ -167,13 +169,13 @@ def main_task(settings: dict):
                     json.dumps({"known_id": parsed_res_get_replays[0]["replay_id"]})
                 )
                 logger.info(
-                    f"I memory what latest fetched replay. id: {parsed_res_get_replays[0]["replay_id"]}"
+                    f"I memory what latest fetched replay. id: {parsed_res_get_replays[0]['replay_id']}"
                 )
             elif memory["known_id"] == parsed_res_get_replays[0]["replay_id"]:
-                logger.info(f"already fetched latest replay. id: {memory["known_id"]}")
+                logger.info(f"already fetched latest replay. id: {memory['known_id']}")
             else:
                 logger.info(
-                    f"invalid replay id. memory: {memory["known_id"]} ,fetched: {parsed_res_get_replays[0]["replay_id"]}"
+                    f"invalid replay id. memory: {memory['known_id']} ,fetched: {parsed_res_get_replays[0]['replay_id']}"
                 )
 
         if len(parsed_res_get_replays) == 0:
@@ -196,7 +198,7 @@ def main_task(settings: dict):
             try:
                 if len(parsed_res_get_replays) < settings["posts_per_page"]:
                     logger.info(
-                        f"The number of this page's posts is {len(parsed_res_get_replays)}. this is fewer than {settings["posts_per_page"]}. I judged this page is oldest page. Stopping further exploration."
+                        f"The number of this page's posts is {len(parsed_res_get_replays)}. this is fewer than {settings['posts_per_page']}. I judged this page is oldest page. Stopping further exploration."
                     )
                     return
             except Exception as e:
