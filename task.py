@@ -66,7 +66,9 @@ def one_replay_task(
         return "error"
     try:
         file_download_url = f"{settings['backend_url']}/replays/{parsed_res_get_replay['replay_id']}/file"
-        res_replay_file = requests.get(url=file_download_url)
+        res_replay_file = requests.get(
+            url=file_download_url, headers={"L-Uploader-Replay-Download": "1"}
+        )
         res_replay_file.raise_for_status()
         logger.info(
             f"requested replay binary file to L-uploader, and it responced. url: {file_download_url}"
